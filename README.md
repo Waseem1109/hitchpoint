@@ -296,6 +296,7 @@ MOTA 0.67, 1 s prediction error 1.6 m. Pipeline, measured fixes and open points:
 
 ## Roadmap
 
+Done
 - [x] Vehicle model, port world, sensors
 - [x] Localization, hitch-angle estimation
 - [x] Reversing control and docking, rear safety stop
@@ -303,12 +304,18 @@ MOTA 0.67, 1 s prediction error 1.6 m. Pipeline, measured fixes and open points:
 - [x] Forward driving, front safety stop
 - [x] Full mission in Gazebo (crane → dock → parking bay → gate)
 - [x] Lidar-map localization through GNSS outages, live map update
-- [x] SLAM / LIO benchmark, static port: 8 methods (FAST-LIO2, Point-LIO, LIO-SAM, GLIM, RKO-LIO, KISS-ICP,
-  Cartographer 3D ± wheel odometry)
-- [x] SLAM benchmark in a changed yard with moving traffic (60 % of the stacks, 13 vehicles)
-- [x] SLAM benchmark with all six lidars merged; ground-free input for ICP-based methods
-- [ ] Same drive with a live map from an earlier RTK drive (`premapped`)
-- [ ] Randomized scenario runs, fault injection, CI
+- [x] SLAM / LIO benchmark: 8 methods (FAST-LIO2, Point-LIO, LIO-SAM, GLIM, RKO-LIO, KISS-ICP,
+  Cartographer 3D ± wheel odometry); static port, changed yard with traffic, six lidars merged
+- [x] Lidar perception, tracking and prediction in C++ (precision 0.85, MOTA 0.67)
+- [x] CI: build and test, perception regression gate, release image
+
+Next
+- [ ] Driving that reacts to the predictions (yield when a predicted path crosses the truck's)
+- [ ] SLAM benchmark rerun at full lidar rate
+- [ ] Perception: reach stackers and people on foot
+- [ ] Same drive with a live map from an earlier RTK drive
+- [ ] Learned detector (PointPillars) compared with the classical pipeline
+- [ ] Randomized scenario runs, fault injection
 
 ## Source code
 
