@@ -26,16 +26,16 @@ controller running together in Gazebo (sped up ~30×).*
 
 | | |
 |---|---|
-| **Forward driving** | **724 m** route at up to **30 km/h**: **3.2 cm RMSE** from the lane centre (max 10.7 cm), stopped **0.0 cm** off the line at the goal |
-| **Front safety stop** | Person on the road ahead: braked from 22 km/h and stopped **3.25 m** before them (target 3.0 m); drove on by itself ~2 s after they left |
-| **Rear safety stop** | Low pallet (0.5 m) behind the trailer: stopped **1.02 m** from it (target 1.0 m); no false stops at the dock |
-| **Road map** | 52 junctions, 182 lanes (8.3 km); all **450 / 450** junction turns checked clear for the full truck + trailer swept path |
-| **Docking** | After **193 m in reverse**, the trailer stops **3.0 cm** off the door centre line, **0.34 m** from the bumper, **0.07°** off square |
-| **Reversing** | 90° reversing turns end within **2.6 cm** and **0.43°**; a 2 m start offset is closed within ~15 m |
-| **Hitch-angle estimation** | **0.22° RMSE** (max 1.4°) during hard reversing, from tractor-mounted lidar, no sensor on the trailer |
-| **Localization** | **0.15 m RMSE** over 883 m (wheel odometry alone: 271 m) |
-| **Without GNSS** | Roof lidar matched to a map of the port: **2.7 cm RMSE** (ideal map) over the full 2.6 km mission, docking included, with **no GNSS after the first 60 s** (wheels + IMU alone: 1.4 m) |
-| **SLAM benchmark** | 8 open-source lidar SLAM / LIO methods replayed on the same drive (FAST-LIO2, Point-LIO, LIO-SAM, GLIM, RKO-LIO, KISS-ICP, Cartographer 3D ± wheel odometry): the map localization stays at **5 cm** (ideal map) without GNSS, about **10× better** than the best map-free odometry (it has a prior map, they do not); tight lidar-IMU methods drift ~0.1 %. Second run with **all six lidars merged**: 6 of 8 methods within **1.4 m** alone, all 8 at **3–4 cm** with the map; found that Gazebo's noise-free ground makes ICP 'stick' ([details](docs/lidar_slam_benchmark.md)) |
+| **Forward driving** | 724 m route at up to 30 km/h: 3.2 cm RMSE from the lane centre (max 10.7 cm), stopped 0.0 cm off the line at the goal |
+| **Front safety stop** | Person on the road ahead: braked from 22 km/h and stopped 3.25 m before them (target 3.0 m); drove on by itself ~2 s after they left |
+| **Rear safety stop** | Low pallet (0.5 m) behind the trailer: stopped 1.02 m from it (target 1.0 m); no false stops at the dock |
+| **Road map** | 52 junctions, 182 lanes (8.3 km); all 450 / 450 junction turns checked clear for the full truck + trailer swept path |
+| **Docking** | After 193 m in reverse, the trailer stops 3.0 cm off the door centre line, 0.34 m from the bumper, 0.07° off square |
+| **Reversing** | 90° reversing turns end within 2.6 cm and 0.43°; a 2 m start offset is closed within ~15 m |
+| **Hitch-angle estimation** | 0.22° RMSE (max 1.4°) during hard reversing, from tractor-mounted lidar, no sensor on the trailer |
+| **Localization** | 0.15 m RMSE over 883 m (wheel odometry alone: 271 m) |
+| **Without GNSS** | Roof lidar matched to a map of the port: 2.7 cm RMSE (ideal map) over the full 2.6 km mission, docking included, with no GNSS after the first 60 s (wheels + IMU alone: 1.4 m) |
+| **SLAM benchmark** | 8 open-source lidar SLAM / LIO methods replayed on the same drive (FAST-LIO2, Point-LIO, LIO-SAM, GLIM, RKO-LIO, KISS-ICP, Cartographer 3D ± wheel odometry): the map localization stays at 5 cm (ideal map) without GNSS, about 10× better than the best map-free odometry (it has a prior map, they do not); tight lidar-IMU methods drift ~0.1 %. Second run with all six lidars merged: 6 of 8 methods within 1.4 m alone, all 8 at 3–4 cm with the map; found that Gazebo's noise-free ground makes ICP 'stick' ([details](docs/lidar_slam_benchmark.md)) |
 
 ## What I built
 
@@ -50,10 +50,10 @@ controller running together in Gazebo (sped up ~30×).*
 | SLAM benchmark | Record once in Gazebo, replay into every method; each scored alone, + IMU, + wheels + IMU and + lidar map; a sanity check drops odometry that disagrees with wheels and IMU |
 | Hitch-angle estimation | 1-DOF fit of the trailer outline to lidar points + single-track kinematic model, fused in an EKF that applies late lidar scans at their own timestamp and replays newer inputs |
 | Reversing control | Cascade: pure pursuit on the trailer axle → exact steady-state curvature-to-hitch-angle map → feedback-linearised hitch-angle loop, with jackknife protection |
-| Docking | Plans a line-arc-line reversing path to a door's **world** position; map → world alignment from GNSS |
+| Docking | Plans a line-arc-line reversing path to a door's world position; map → world alignment from GNSS |
 | Road map + routing | Lane graph generated from a road layout file; A\* with a straight-approach constraint so the trailer arrives aligned; speed profile from lane limits and lateral acceleration; swept-path check of every turn against the world; Lanelet2 export |
 | Forward control | Path-curvature feed-forward with a 0.3 s preview + kinematic lateral feedback whose preview grows with speed; speed follows the planned profile, then a position loop with stop anticipation for the final metres |
-| Front safety | Roof lidar, two corner lidars and a front radar → ground plane fitted per scan → obstacles inside the **swept corridor of tractor + trailer** (hitch angle integrated) 60 m ahead → braking curve with reaction time; stops on a silent sensor |
+| Front safety | Roof lidar, two corner lidars and a front radar → ground plane fitted per scan → obstacles inside the swept corridor of tractor + trailer (hitch angle integrated) 60 m ahead → braking curve with reaction time; stops on a silent sensor |
 | Rear safety | Rear lidar (tilted 30° down) + radar watch the reversing corridor; obstacles are forgotten only on free-space evidence, not just because they are no longer seen |
 | Mission | Sequencer: drive to a crane, dock or parking bay, reverse into docks and bays, dwell, continue; waits for GNSS alignment before planning |
 | Evaluation | Every module has an evaluator against Gazebo ground truth (CSV, summary, plots) and offline unit tests |
@@ -68,9 +68,9 @@ against the world geometry with the swept path of the tractor **and** the 13.6 m
 
 | Check | Result |
 |---|---|
-| Junction turns, swept path clear of the world (≥ 0.5 m) | **450 / 450** (tightest 1.5 m) |
-| STS cranes / dock doors serviceable, reachable from the gate and back | **5 / 5**, **8 / 8** |
-| Lanelet2 export: routing-graph errors / route match on 16 test routes | **0** / within **4 cm** |
+| Junction turns, swept path clear of the world (≥ 0.5 m) | 450 / 450 (tightest 1.5 m) |
+| STS cranes / dock doors serviceable, reachable from the gate and back | 5 / 5, 8 / 8 |
+| Lanelet2 export: routing-graph errors / route match on 16 test routes | 0 / within 4 cm |
 | Example mission gate → crane 3 → dock 2 → bay n16 → gate | 2.49 km, ~8.8 min of driving |
 
 ## Forward driving and front safety stop
@@ -81,11 +81,11 @@ against the world geometry with the swept path of the tractor **and** the 13.6 m
 
 | Gate → crane 3 (724 m, three 90° turns) | Result (ground truth) |
 |---|---|
-| Speed | up to **8.3 m/s (30 km/h)**, following the planned profile |
-| Cross-track error | **3.2 cm RMSE**, max 10.7 cm (at turn entry / exit) |
-| At the goal | **0.0 cm** lateral, 7.7 cm short, 0.01° |
+| Speed | up to 8.3 m/s (30 km/h), following the planned profile |
+| Cross-track error | 3.2 cm RMSE, max 10.7 cm (at turn entry / exit) |
+| At the goal | 0.0 cm lateral, 7.7 cm short, 0.01° |
 | Max hitch angle | 30° |
-| Person on the road | speed limit drops from ~40 m away; braked from 6.2 m/s at ~1.4 m/s²; stopped **3.25 m** before the person (target 3.0 m) |
+| Person on the road | speed limit drops from ~40 m away; braked from 6.2 m/s at ~1.4 m/s²; stopped 3.25 m before the person (target 3.0 m) |
 | Restart | ~2 s after the person left (1.5 s clear + cell expiry), no operator action |
 
 The front corridor is not a straight box: it is the area the tractor and trailer **will sweep** along the route,
@@ -97,10 +97,10 @@ so in a turn the trailer's inside corner is protected and a person standing besi
 
 | Test (Gazebo, reversing at 2 m/s) | Result |
 |---|---|
-| Low pallet (1.2 × 0.8 × 0.5 m) on the path | stopped **1.02 m** from it (estimated 0.98 m); released by itself 2.7 s after removal |
-| Person on the path | detected 14.9 m away, stopped **1.03 m** from them |
+| Low pallet (1.2 × 0.8 × 0.5 m) on the path | stopped 1.02 m from it (estimated 0.98 m); released by itself 2.7 s after removal |
+| Person on the path | detected 14.9 m away, stopped 1.03 m from them |
 | Person 2.3 m beside the path | no stop, no slow-down |
-| Dock door 1, no obstacle (bumper and platform behind the goal) | **no false stop**; docked 3.4 cm off the centre line |
+| Dock door 1, no obstacle (bumper and platform behind the goal) | no false stop; docked 3.4 cm off the centre line |
 
 ## Docking
 
@@ -108,9 +108,9 @@ so in a turn the trailer's inside corner is protected and a person standing besi
 
 | At the dock (trailer rear, ground truth) | Door 0 (193 m approach) | Door 1 (58 m approach) |
 |---|---|---|
-| lateral offset from the door centre line | **+3.0 cm** | −1.7 cm |
-| gap to the bumper (target 0.30 m) | **0.336 m** | 0.335 m |
-| angle | **−0.07°** | −0.01° |
+| lateral offset from the door centre line | +3.0 cm | −1.7 cm |
+| gap to the bumper (target 0.30 m) | 0.336 m | 0.335 m |
+| angle | −0.07° | −0.01° |
 
 On the 137 m straight part of the approach the trailer stayed within ±3.5 cm of the path.
 
@@ -137,7 +137,7 @@ Real trailers carry no angle sensor (they are swapped between tractors), so the 
 |---|---|---|---|
 | lidar fit | 0.245° | 0.85° | 99.8 % |
 | kinematic model alone | 14.9° | 81.7° | 100 % |
-| **fused EKF** | **0.223°** | **1.45°** | 100 % |
+| **fused EKF** | 0.223° | 1.45° | 100 % |
 
 The model on its own runs away in reverse; the lidar keeps the fused estimate on track, and the fusion beats the
 lidar alone.
@@ -150,7 +150,7 @@ lidar alone.
 |---|---|---|---|
 | wheel odometry | 271 m | 434 m | 49.2 % |
 | EKF wheel + IMU | 11.2 m | 18.3 m | 2.08 % |
-| **EKF + RTK GNSS** | **0.152 m** | **0.198 m** | 0.02 % |
+| **EKF + RTK GNSS** | 0.152 m | 0.198 m | 0.02 % |
 
 ## Localization without GNSS
 
@@ -165,7 +165,7 @@ drifts 4.4 m; the EKF with the lidar map stays within a few centimetres (lines o
 
 | Full mission, no GNSS after 60 s (2.6 km, 645 s, docking included) | RMSE | Max | Final |
 |---|---|---|---|
-| **EKF + lidar map localization** | **2.7 cm** | 24 cm (at forward/reverse changes) | **7 cm** |
+| **EKF + lidar map localization** | 2.7 cm | 24 cm (at forward/reverse changes) | 7 cm |
 | lidar map localization alone | 2.8 cm | 13 cm | |
 | EKF wheels + IMU (no lidar) | | 1.41 m | |
 
@@ -182,7 +182,7 @@ IMU, and with wheels + IMU + the lidar map.
 
 | Method | Drift per 100 m | Worst error without GNSS, alone |
 |---|---|---|
-| FAST-LIO2 | **0.08 %** | 1.6 m |
+| FAST-LIO2 | 0.08 % | 1.6 m |
 | Point-LIO (lighter settings, 0.3× replay) | 0.09 % | 2.7 m |
 | LIO-SAM | 0.11 % | 201 m (heading creeps while parked) |
 | GLIM (CPU) | 0.34 % | 2.2 m |
@@ -190,7 +190,7 @@ IMU, and with wheels + IMU + the lidar map.
 | RKO-LIO | 12 % | 103 m |
 | KISS-ICP | 12 % | 111 m |
 | Cartographer 3D (lidar + IMU) | 42 % | 299 m |
-| **Hitchpoint lidar map localization** | 0.04 % | **5 cm** |
+| **Hitchpoint lidar map localization** | 0.04 % | 5 cm |
 
 *All numbers in this table: Gazebo, gate → crane 3 (724 m), worst error after GNSS is lost. The lidar map is ray-cast from the world geometry, so it is an ideal map (1 cm lidar noise), and the 8 methods have no map: this compares map-based localization with map-free odometry. Point-LIO ran at 0.3× replay with lighter settings, so its cost is not comparable. Each method got settings for this lidar (32 beams, 10 Hz) and this port, chosen once and not tuned against the results; a few were changed only to make them run (Point-LIO, LIO-SAM). One run per scenario.*
 
@@ -231,12 +231,12 @@ merged into one cloud, the tractor and trailer cut out with the live hitch angle
 
 | Method | Alone: RMSE / max | + wheels + IMU | + lidar map |
 |---|---|---|---|
-| LIO-SAM | **0.25 / 0.39 m** | 0.44 / 0.68 m | 3.6 cm / 0.13 m |
+| LIO-SAM | 0.25 / 0.39 m | 0.44 / 0.68 m | 3.6 cm / 0.13 m |
 | Point-LIO | 0.39 / 0.63 m | 0.42 / 0.65 m | 3.4 cm / 0.13 m |
 | Cartographer 3D | 0.45 / 0.82 m | 0.61 / 1.11 m | 3.8 cm / 0.14 m |
 | GLIM | 0.49 / 0.71 m | 0.38 / 0.59 m | 3.6 cm / 0.13 m |
 | FAST-LIO2 | 0.51 / 0.69 m | 0.38 / 0.62 m | 3.6 cm / 0.13 m |
-| Cartographer 3D + wheel odometry | 0.79 / 1.35 m | **0.34 / 0.53 m** | 3.4 cm / 0.13 m |
+| Cartographer 3D + wheel odometry | 0.79 / 1.35 m | 0.34 / 0.53 m | 3.4 cm / 0.13 m |
 | RKO-LIO | 2.11 / 4.03 m | 0.41 / 0.63 m | 3.6 cm / 0.14 m |
 | KISS-ICP | 14.9 / 22.0 m | 0.54 / 0.77 m | 3.6 cm / 0.13 m |
 
