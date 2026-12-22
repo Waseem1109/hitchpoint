@@ -8,13 +8,13 @@
 lane map, stops for people and obstacles ahead and behind, and reverses the trailer into a warehouse dock door to
 within a few centimetres: built in ROS 2 and Gazebo, every module measured against ground truth.**
 
-**Skills shown:** lidar map localization and sensor fusion (EKF), SLAM / LIO evaluation with a ground-truth scorer, articulated-vehicle control and docking, safety stop, ROS 2 / Gazebo simulation.
+Skills shown: lidar map localization and sensor fusion (EKF), SLAM / LIO evaluation with a ground-truth scorer, articulated-vehicle control and docking, safety stop, ROS 2 / Gazebo simulation.
 
-**ROS 2 Humble · Gazebo Harmonic · ros2_control · robot_localization · Python / NumPy · SolidWorks**
+ROS 2 Humble · Gazebo Harmonic · ros2_control · robot_localization · Python / NumPy · SolidWorks
 
 ![Hitchpoint driving autonomously through the container port (Gazebo + RViz, sped up)](docs/Video_project.gif)
 
-*Autonomous driving through the port: routing on the lane map, path tracking and the front safety corridor (Gazebo + RViz, sped up).* ▶ **[Full video](docs/Video_project.mp4)**
+*Autonomous driving through the port: routing on the lane map, path tracking and the front safety corridor (Gazebo + RViz, sped up).* ▶ [Full video](docs/Video_project.mp4)
 
 ![Hitchpoint reversing a 13.6 m trailer into a warehouse dock door, fully autonomous (Gazebo, sped up)](docs/docking.gif)
 
@@ -64,7 +64,7 @@ controller running together in Gazebo (sped up ~30×).*
 
 The road map is generated from a layout file of the terminal roads: one lane per direction, turn connectors at
 every junction, places (STS cranes, dock doors, parking bays) attached to their lanes. Every connector is checked
-against the world geometry with the swept path of the tractor **and** the 13.6 m trailer, hitch angle integrated.
+against the world geometry with the swept path of the tractor and the 13.6 m trailer, hitch angle integrated.
 
 | Check | Result |
 |---|---|
@@ -88,7 +88,7 @@ against the world geometry with the swept path of the tractor **and** the 13.6 m
 | Person on the road | speed limit drops from ~40 m away; braked from 6.2 m/s at ~1.4 m/s²; stopped 3.25 m before the person (target 3.0 m) |
 | Restart | ~2 s after the person left (1.5 s clear + cell expiry), no operator action |
 
-The front corridor is not a straight box: it is the area the tractor and trailer **will sweep** along the route,
+The front corridor is not a straight box: it is the area the tractor and trailer will sweep along the route,
 so in a turn the trailer's inside corner is protected and a person standing beside a straight road is not.
 
 ## Safety stop behind the trailer
@@ -177,7 +177,7 @@ IMU, and with wheels + IMU + the lidar map.
 
 ![Worst error after GNSS is lost, per method and fusion](docs/slam_benchmark.png)
 
-- **A prior map beats map-free odometry by about 10×** (the map is ideal, see the note under the table): 5 cm worst error with any odometry, against 0.42 m for the best odometry-only
+- A prior map beats map-free odometry by about 10× (the map is ideal, see the note under the table): 5 cm worst error with any odometry, against 0.42 m for the best odometry-only
   combination (Cartographer with wheel odometry, fused with wheels + IMU).
 
 | Method | Drift per 100 m | Worst error without GNSS, alone |
@@ -194,17 +194,17 @@ IMU, and with wheels + IMU + the lidar map.
 
 *All numbers in this table: Gazebo, gate → crane 3 (724 m), worst error after GNSS is lost. The lidar map is ray-cast from the world geometry, so it is an ideal map (1 cm lidar noise), and the 8 methods have no map: this compares map-based localization with map-free odometry. Point-LIO ran at 0.3× replay with lighter settings, so its cost is not comparable. Each method got settings for this lidar (32 beams, 10 Hz) and this port, chosen once and not tuned against the results; a few were changed only to make them run (Point-LIO, LIO-SAM). One run per scenario.*
 
-- **Tightly coupled lidar + IMU holds on a straight road; ICP-based scan matching slides.** On the 290 m gate
+- Tightly coupled lidar + IMU holds on a straight road; ICP-based scan matching slides. On the 290 m gate
   road every scan looks like the last one. Cartographer 3D (lidar + IMU) estimated 3 m of motion while the
   truck drove 290 m; KISS-ICP and RKO-LIO (built on KISS-ICP) drift 12 %. FAST-LIO2, Point-LIO, LIO-SAM and
   GLIM stay at 0.1–0.3 %. Cartographer with the wheel odometry as its motion prior: 7.9 m instead of 299 m.
   *Later traced to a large part to the simulation:* Gazebo's ground is flat and noise free, so every scan shows
   the same rings on it and point-to-point matching locks onto them (see the six-lidar run below).
-- **The worst errors of the good methods come from the start:** a few degrees of heading held while parked
+- The worst errors of the good methods come from the start: a few degrees of heading held while parked
   become metres 700 m later (LIO-SAM's heading creeps ~15° while standing still).
-- **Cost differs a lot:** RKO-LIO needs 3.6 ms per scan; Point-LIO fell behind at full replay speed and needed
+- Cost differs a lot: RKO-LIO needs 3.6 ms per scan; Point-LIO fell behind at full replay speed and needed
   lighter settings and a 0.3× replay on a laptop CPU.
-- **One lost odometry source broke the whole stack** (103 m) until I added a check: a method's motion is only
+- One lost odometry source broke the whole stack (103 m) until I added a check: a method's motion is only
   fused when it agrees with the wheel speed and the IMU yaw rate. With the check: 6.5 cm.
 
 ### When the yard changes
@@ -240,14 +240,14 @@ merged into one cloud, the tractor and trailer cut out with the live hitch angle
 | RKO-LIO | 2.11 / 4.03 m | 0.41 / 0.63 m | 3.6 cm / 0.14 m |
 | KISS-ICP | 14.9 / 22.0 m | 0.54 / 0.77 m | 3.6 cm / 0.13 m |
 
-- **Gazebo's ground made ICP stick.** A spinning lidar sees the same rings on a flat, noise-free ground in every
+- Gazebo's ground made ICP stick. A spinning lidar sees the same rings on a flat, noise-free ground in every
   scan, wherever the truck is; point-to-point ICP (KISS-ICP, RKO-LIO) and Cartographer's scan matcher match those
   rings to themselves and under-estimate the motion. Reproduced offline with KISS-ICP on a synthetic yard (113 m
   with the ground, 0.5 m without), then fixed with a ground-free cloud for these methods: Cartographer 6.9 → 0.8 m,
   KISS-ICP 230 → 22 m. Point-to-plane methods (FAST-LIO2, Point-LIO) were never affected.
-- **The wheels + IMU EKF is a safety net, not an accuracy boost:** it keeps every method within 1.1 m (the drifting
+- The wheels + IMU EKF is a safety net, not an accuracy boost: it keeps every method within 1.1 m (the drifting
   ones too), but LIO-SAM and Point-LIO alone are as good or better.
-- **Recording can break a run.** With two software-rendered RViz views and two video encoders running, RKO-LIO's
+- Recording can break a run. With two software-rendered RViz views and two video encoders running, RKO-LIO's
   map localization lost the map once (428 m); the same run without recording: 3.6 cm. Scores come from runs without
   heavy extra load.
 
@@ -263,35 +263,35 @@ MOTA 0.67, 1 s prediction error 1.6 m. Pipeline, measured fixes and open points:
 
 ## Problems found and solved
 
-- **16 cm lateral drift that grew with distance.** Arrival error was 0.16 m at 460 m from the start, too regular to be
+- 16 cm lateral drift that grew with distance. Arrival error was 0.16 m at 460 m from the start, too regular to be
   noise. Cause: robot_localization's `map` frame is in UTM scale (k = 0.99966 here), so map metres are not world
-  metres. Converting with the UTM scale factor → **0.0 cm** lateral at the goal, tracking RMSE 11.5 → 3.2 cm.
-- **A blind zone behind the trailer.** Ray-casting the sensors against the trailer mesh showed a level rear lidar
+  metres. Converting with the UTM scale factor → 0.0 cm lateral at the goal, tracking RMSE 11.5 → 3.2 cm.
+- A blind zone behind the trailer. Ray-casting the sensors against the trailer mesh showed a level rear lidar
   cannot see a pallet close behind the bumper, and neither can the radar: a "forget what you no longer see" rule
   would reverse into it. Fixed twice: obstacles are forgotten only on free-space evidence, and the lidar is now
   tilted 30° down (angle chosen from the same ray-cast).
-- **Stopping 1.9 m instead of 3 m before an obstacle** at full speed in the offline tests: the braking curve had no
+- Stopping 1.9 m instead of 3 m before an obstacle at full speed in the offline tests: the braking curve had no
   reaction time. Added the reaction-time term → 2.9 m offline, 3.25 m in Gazebo.
 
-- **Hitch estimate spikes (3.6°) during hard reversing.** Traced from the logged errors to wheel spin: odometry
+- Hitch estimate spikes (3.6°) during hard reversing. Traced from the logged errors to wheel spin: odometry
   speed read high and was re-applied after every late lidar scan. Reproduced offline, fixed by taking speed from the
   GNSS-corrected EKF → max 1.4°.
-- **GNSS noise in degrees.** Gazebo applies NavSat horizontal noise in degrees, not metres as the SDF spec says, so
+- GNSS noise in degrees. Gazebo applies NavSat horizontal noise in degrees, not metres as the SDF spec says, so
   "2 cm" was ~2 km. Confirmed for Harmonic on [gazebosim/sdformat#1572](https://github.com/gazebosim/sdformat/issues/1572).
-- **EKF trusting every GNSS fix completely.** The ROS–Gazebo bridge publishes fixes with zero covariance; added
+- EKF trusting every GNSS fix completely. The ROS–Gazebo bridge publishes fixes with zero covariance; added
   a node that sets the real covariance.
-- **robot_localization `use_local_cartesian`** (Humble 3.5.4) mixes local and UTM coordinates (fixes landed
+- robot_localization `use_local_cartesian` (Humble 3.5.4) mixes local and UTM coordinates (fixes landed
   ~5,800 km away); found in the source, documented, avoided.
-- **Wheel-odometry heading fails with a trailer** (drive-axle slip in turns): the hitch model uses the IMU.
-- **An integral term** for the 0.2 m arc offset was tried and dropped: it made the final docking accuracy worse.
+- Wheel-odometry heading fails with a trailer (drive-axle slip in turns): the hitch model uses the IMU.
+- An integral term for the 0.2 m arc offset was tried and dropped: it made the final docking accuracy worse.
 
-- **The benchmark replay measured itself first.** `ros2 bag record` stores wall-clock receive times, so the
+- The benchmark replay measured itself first. `ros2 bag record` stores wall-clock receive times, so the
   replay clock is now taken from the sensor stamps. Without the EKF's TF, `navsat_transform` silently kept the
   GNSS antenna 3.4 m off the truck. The scorer aligned odometry on its first pose, which the EKF publishes
   before the IMU heading arrives: 371 m of fake error from a 0.48 m result.
-- **Point-LIO standing still on the six-lidar cloud.** It updates per point, published at 0.14 Hz and fell 18 s
+- Point-LIO standing still on the six-lidar cloud. It updates per point, published at 0.14 Hz and fell 18 s
   behind, so its pose never moved. Every 12th point and a half-speed replay → 0.39 m RMSE.
-- **Wall-clock lag in the lidar scans** (rendering load) put the scan-matching prior 4 m off at 8 m/s; the
+- Wall-clock lag in the lidar scans (rendering load) put the scan-matching prior 4 m off at 8 m/s; the
   localizer now takes the EKF pose at the scan's own time.
 
 ## Roadmap
@@ -319,7 +319,7 @@ Next
 
 ## Source code
 
-The source code is in a private repository. **Recruiters and hiring teams: read access on request**:
+The source code is in a private repository. Recruiters and hiring teams: read access on request:
 Waseem Sajjad · waseemsajjad1109@gmail.com · linkedin.com/in/waseem-sajjad-762956133
 
 ---
